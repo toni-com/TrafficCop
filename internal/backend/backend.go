@@ -1,6 +1,7 @@
 package backend
 
 import (
+	"net/http"
 	"net/http/httputil"
 	"net/url"
 	"sync"
@@ -24,4 +25,18 @@ func (b *Backend) SetAlive(status bool) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	b.alive = status
+}
+
+func (b *Backend) Serve(w http.ResponseWriter, r *http.Request) {
+	b.revProxy.ServeHTTP(w, r)
+}
+
+func NewBackend(u *url.URL) *Backend {
+	return &Backend{
+		URL:      u,
+		weight:   1,
+		revProxy: httputil.NewSingleHostReverseProxy(u),
+		alive:    true,
+		mu:       sync.RWMutex{},
+	}
 }
