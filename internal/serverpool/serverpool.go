@@ -2,6 +2,7 @@ package serverpool
 
 import (
 	"TrafficCop/internal/backend"
+	"log"
 	"sync/atomic"
 )
 
@@ -10,25 +11,38 @@ type ServerPool struct {
 	current uint64
 }
 
-func (s *ServerPool) incrementCurrent() {
-	atomic.AddUint64(&s.current, 1)
+func (sp *ServerPool) incrementCurrent() {
+	atomic.AddUint64(&sp.current, 1)
 }
 
-func (s *ServerPool) getCurrent() uint64 {
-	return atomic.LoadUint64(&s.current)
+func (sp *ServerPool) getCurrent() uint64 {
+	return atomic.LoadUint64(&sp.current)
 }
 
-func (s *ServerPool) GetNextPeer() *backend.Backend {
-	next := atomic.AddUint64(&s.current, 1)
-	l := len(s.Servers)
+func (sp *ServerPool) GetNextPeer() *backend.Backend {
+	next := atomic.AddUint64(&sp.current, 1)
+	l := len(sp.Servers)
 
 	for i := 0; i < l; i++ {
 		idx := int((next + uint64(i)) % uint64(l))
 
-		if s.Servers[idx].IsAlive() {
-			return s.Servers[idx]
+		if sp.Servers[idx].IsAlive() {
+			return sp.Servers[idx]
 		}
-		next++
 	}
 	return nil
+}
+
+func (sp *ServerPool) HealthCheck() {
+	for _, s := range sp.Servers {
+		healthStatus := s.GetHealthStatus()
+		if healthStatus != s.IsAlive() {
+			s.SetAlive(healthStatus)
+			if healthStatus == true {
+				log.Printf("[INFO] %s status changed: ALIVE", s.URL)
+			} else {
+				log.Printf("[INFO] %s status changed: DEAD", s.URL)
+			}
+		}
+	}
 }
