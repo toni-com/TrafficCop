@@ -18,9 +18,17 @@ func main() {
 	u3, _ := url.Parse("http://localhost:8083")
 
 	ServerPool.Servers = []*backend.Backend{
-		backend.NewBackend(u1),
-		backend.NewBackend(u2),
-		backend.NewBackend(u3),
+		backend.NewBackend(u1, 1),
+		backend.NewBackend(u2, 3),
+		backend.NewBackend(u3, 1),
+	}
+
+	for _, be := range ServerPool.Servers {
+		if be.Weight > 1 {
+			for i := 1; i < be.Weight; i++ {
+				ServerPool.Servers = append(ServerPool.Servers, be)
+			}
+		}
 	}
 
 	go healthCheck()

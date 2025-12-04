@@ -11,7 +11,7 @@ import (
 
 type Backend struct {
 	URL      *url.URL
-	weight   int
+	Weight   int
 	revProxy *httputil.ReverseProxy
 	alive    bool
 	mu       sync.RWMutex
@@ -33,10 +33,10 @@ func (b *Backend) Serve(w http.ResponseWriter, r *http.Request) {
 	b.revProxy.ServeHTTP(w, r)
 }
 
-func NewBackend(u *url.URL) *Backend {
+func NewBackend(u *url.URL, weight int) *Backend {
 	return &Backend{
 		URL:      u,
-		weight:   1,
+		Weight:   weight,
 		revProxy: httputil.NewSingleHostReverseProxy(u),
 		alive:    true,
 		mu:       sync.RWMutex{},
