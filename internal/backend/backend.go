@@ -1,10 +1,12 @@
 package backend
 
 import (
+	"net"
 	"net/http"
 	"net/http/httputil"
 	"net/url"
 	"sync"
+	"time"
 )
 
 type Backend struct {
@@ -39,4 +41,18 @@ func NewBackend(u *url.URL) *Backend {
 		alive:    true,
 		mu:       sync.RWMutex{},
 	}
+}
+
+func (b *Backend) GetHealthStatus() bool {
+	dial, err := net.DialTimeout("tcp", b.URL.Host, 2*time.Second)
+	if err != nil {
+		return false
+	}
+
+	err = dial.Close()
+	if err != nil {
+		return false
+	}
+
+	return true
 }
