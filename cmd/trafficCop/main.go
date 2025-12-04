@@ -43,7 +43,7 @@ func loadBalancer(w http.ResponseWriter, r *http.Request) {
 }
 
 func healthCheck() {
-	t := time.NewTicker(20 + time.Second)
+	t := time.NewTicker(20 * time.Second)
 	for {
 		select {
 		case <-t.C:
