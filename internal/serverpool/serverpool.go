@@ -34,15 +34,22 @@ func (sp *ServerPool) GetNextPeer() *backend.Backend {
 }
 
 func (sp *ServerPool) HealthCheck() {
+	visited := make(map[string]bool)
+
 	for _, s := range sp.Servers {
+		if visited[s.URL.String()] {
+			continue
+		}
+		visited[s.URL.String()] = true
+
 		healthStatus := s.GetHealthStatus()
 		if healthStatus != s.IsAlive() {
 			s.SetAlive(healthStatus)
-			if healthStatus == true {
-				log.Printf("[INFO] %s status changed: ALIVE", s.URL)
-			} else {
-				log.Printf("[INFO] %s status changed: DEAD", s.URL)
+			status := "DEAD"
+			if healthStatus {
+				status = "ALIVE"
 			}
+			log.Printf("[INFO] %s status changed: %s", s.URL, status)
 		}
 	}
 }
